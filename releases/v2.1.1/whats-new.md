@@ -21,18 +21,15 @@ By the end of this tutorial, you will be able to:
 
 1. [Built-in Help](#built-in-help)
 2. [Navigating a Scene with the New Camera System](#navigating-a-scene-with-the-new-camera-system)
-3. [Rotating the Sample Interactively](#rotating-the-sample-interactively)
-4. [Interactively Adjusting Imaging Geometry](#interactively-adjusting-imaging-geometry)
-5. [Panning the View](#panning-the-view)
-6. [Copying Screenshots to the Clipboard](#copying-screenshots-to-the-clipboard)
-7. [Importing XTekCT Geometries](#importing-xtekct-geometries)
-8. [Bounding-Box Queries](#bounding-box-queries)
-9. [Computing Silhouettes](#computing-silhouettes)
-10. [Reading Data from Memory](#reading-data-from-memory)
-11. [Projection Matrices with Explicit Units](#projection-matrices-with-explicit-units)
-12. [Visualisation Improvements](#visualisation-improvements)
-13. [Migration Notes](#migration-notes)
-14. [Capstone Exercise](#capstone-exercise)
+3. [Copying Screenshots to the Clipboard](#copying-screenshots-to-the-clipboard)
+4. [Importing XTekCT Geometries](#importing-xtekct-geometries)
+5. [Bounding-Box Queries](#bounding-box-queries)
+6. [Computing Silhouettes](#computing-silhouettes)
+7. [Reading Data from Memory](#reading-data-from-memory)
+8. [Projection Matrices with Explicit Units](#projection-matrices-with-explicit-units)
+9. [Visualisation Improvements](#visualisation-improvements)
+10. [Migration Notes](#migration-notes)
+11. [Capstone Exercise](#capstone-exercise)
 
 ---
 
@@ -75,76 +72,12 @@ You should see:
 
 ## Reference Implementation
 
+The complete script is [01_built_in_help.py](reference_implementations/01_built_in_help.py). The key lines are:
 
 ```python
-from gvxrPython3 import gvxr # Simulate X-ray images
-
-gvxr.createOpenGLContext()
-
-gvxr.setSourcePosition(-40.0,  0.0, 0.0, "cm")
-gvxr.usePointSource()
-gvxr.setMonoChromaticPerPixelAtSDD(0.08, "MeV", 1000)
-
-gvxr.setDetectorPosition(10.0, 0.0, 0.0, "cm")
-gvxr.setDetectorUpVector(0, 0, -1)
-gvxr.setDetectorNumberOfPixels(640, 320)
-gvxr.setDetectorPixelSize(0.5, 0.5, "mm")
-
-# Set the sample
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-percent_sphere_volume = 0.025
-sphere_radius_in_mm = 2.0
-
-gvxr.makeSpheresInCylinder(
-        "cylinder",
-        150,
-        cylinder_radius_in_mm,
-        cylinder_height_in_mm,
-        "spheres",
-        40,
-        40,
-        sphere_radius_in_mm,
-        percent_sphere_volume,
-        "mm");
-
-# Change the colours
-gvxr.setColour("cylinder", 1, 0, 0, 1)
-gvxr.setColour("spheres", 0, 1, 0, 1)
-
-# Rotate the sample. The spheres are within the cylinder, only rotate the later.
-gvxr.rotateNode("cylinder", 90, 1, 0, 0);
-
-gvxr.applySOD("cylinder", gvxr.getBestSOD("cylinder", "mm"), "mm")
-
-gvxr.setElement("cylinder", "Si");
-gvxr.setElement("spheres", "Fe");
-
-gvxr.addPolygonMeshAsInnerSurface("cylinder");
-gvxr.addPolygonMeshAsInnerSurface("spheres");
-
-gvxr.computeXRayImage();
+gvxr.setWindowBackGroundColour(0.0, 0.0, 0.0)  # Dark background (use 1.0, 1.0, 1.0 for a bright one)
 gvxr.displayScene()
-
-# Dark background
-gvxr.setWindowBackGroundColour(0.0, 0.0, 0.0)
-gvxr.displayScene()
-
-print("Press H to hide/show the help message.")
-print("Dark background: note the colour of the text in the help message.")
-print("Close the window to continue.")
-
-gvxr.renderLoop()
-
-# Bright background
-gvxr.setWindowBackGroundColour(1.0, 1.0, 1.0)
-gvxr.displayScene()
-
-print("Bright background: how did the colour of the text in the help message change?")
-print("Close the window to finish.")
-
-gvxr.renderLoop()
-gvxr.destroy()
+gvxr.renderLoop()  # Press H to hide/show the help message
 ```
 
 ---
@@ -154,452 +87,90 @@ gvxr.destroy()
 
 ## Overview
 
-gVXR now provides a dedicated camera system that supports:
+gVXR now provides a dedicated camera system, similar to modern CAD and scientific visualisation software, that makes scene exploration considerably more intuitive. It supports:
 
-- Rotating around the scene;
-- Panning the view;
-- Zooming in and out;
+- Rotating around the scene, or rotating the sample directly with the right mouse button;
+- Panning the view laterally with the middle mouse button;
+- Zooming in and out with the mouse wheel;
+- Interactively adjusting the source-to-object distance (SOD) and object-to-detector distance (ODD) using the keyboard and mouse. Collision detection prevents invalid configurations;
 - Direct manipulation of camera parameters.
 
-This behaviour is similar to modern CAD and scientific visualisation software and makes scene exploration considerably more intuitive.
+| Action | Control |
+|--------|---------|
+| Rotate the sample | Right mouse button + drag |
+| Pan the view | Middle mouse button + drag |
+| Zoom | Mouse wheel |
+| Move the source (SOD) | `S` + `↑` / `↓`, mouse wheel or mouse drag |
+| Move the detector (ODD) | `D` + `↑` / `↓`, mouse wheel or mouse drag |
 
 ## Exercise
 
 ### Objective
 
-Explore the new camera system and become familiar with scene navigation.
+Become familiar with scene navigation, and investigate the effect of sample orientation and imaging geometry on the generated projections.
 
 ### Steps
 
-1. Load a sample.
+1. Load a sample, e.g. a mesh with `gvxr.loadMeshFile(...)`, or a scene containing several objects.
 2. Start the interactive viewer:
 
    ```python
    gvxr.renderLoop()
    ```
 
-or
-3. Use the `ViewerPanel` Jupyter Widget.
+   or use the `ViewerPanel` Jupyter Widget:
 
-```python
-from gvxrPython3.notebook import ViewerPanel
-...
-ViewerPanel()
-```
+   ```python
+   from gvxrPython3.notebook import ViewerPanel
+   ...
+   ViewerPanel()
+   ```
 
-4. Rotate around the sample.
-5. Zoom in on a small feature.
-6. Pan across the scene.
-7. Inspect the sample from different viewpoints.
+3. **Rotate** the sample using the right mouse button. Observe how the projected shape changes and compare several viewing angles.
+4. **Zoom** in on a small feature using the mouse wheel.
+5. **Pan** the camera across the scene using the middle mouse button. Inspect every object without moving the sample itself.
+6. **Adjust the geometry**. Increase and decrease the SOD using `S + ↑` and `S + ↓`, and the ODD using `D + ↑` and `D + ↓`. Repeat using the mouse wheel, then mouse dragging. Observe the projection size on the detector.
 
 ### Expected output
 
 You should be able to:
 
-- Rotate the camera around the sample;
+- Rotate the camera or the sample smoothly, with corresponding changes in the projected silhouette and radiograph;
 - Zoom smoothly towards and away from the sample;
-- Pan the view without moving the sample;
-- Inspect the sample from arbitrary viewpoints.
+- Pan the view horizontally and vertically without moving the sample;
+- Observe an increase in magnification as the source approaches the sample, and changes in projected object size as the detector position changes;
+- See source or detector collisions with the sample automatically prevented.
 
 ### Questions
 
 - What is the difference between moving the camera and rotating the sample?
 - Which approach is preferable when inspecting a complex assembly?
-- How does camera navigation simplify scene exploration?
-
-## Reference Implementation
-
-
-```python
-import numpy as np
-from gvxrPython3 import gvxr # Simulate X-ray images
-
-gvxr.createOpenGLContext()
-
-gvxr.setSourcePosition(-40.0,  0.0, 0.0, "cm")
-gvxr.usePointSource()
-gvxr.setMonoChromaticPerPixelAtSDD(0.08, "MeV", 1000)
-
-gvxr.setDetectorPosition(10.0, 0.0, 0.0, "cm")
-gvxr.setDetectorUpVector(0, 0, -1)
-gvxr.setDetectorNumberOfPixels(640, 320)
-gvxr.setDetectorPixelSize(0.5, 0.5, "mm")
-
-# Set the sample
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-percent_sphere_volume = 0.025
-sphere_radius_in_mm = 2.0
-
-gvxr.makeSpheresInCylinder(
-        "cylinder",
-        150,
-        cylinder_radius_in_mm,
-        cylinder_height_in_mm,
-        "spheres",
-        40,
-        40,
-        sphere_radius_in_mm,
-        percent_sphere_volume,
-        "mm");
-
-# Change the colours
-gvxr.setColour("cylinder", 1, 0, 0, 1)
-gvxr.setColour("spheres", 0, 1, 0, 1)
-
-# Rotate the sample. The spheres are within the cylinder, only rotate the later.
-gvxr.rotateNode("cylinder", 90, 1, 0, 0);
-
-gvxr.applySOD("cylinder", gvxr.getBestSOD("cylinder", "mm"), "mm")
-
-gvxr.setElement("cylinder", "Si");
-gvxr.setElement("spheres", "Fe");
-
-gvxr.addPolygonMeshAsInnerSurface("cylinder");
-gvxr.addPolygonMeshAsInnerSurface("spheres");
-
-gvxr.computeXRayImage();
-gvxr.displayScene()
-
-gvxr.renderLoop()
-```
-
-
-```python
-from gvxrPython3.notebook import ViewerPanel
-ViewerPanel()
-```
-
-
-```python
-gvxr.destroy()
-```
-
----
-
-# 3. Rotating the Sample Interactively
-<a id="rotating-the-sample-interactively"></a>
-
-## Overview
-
-The sample can now be rotated directly using the right mouse button and mouse movement.
-
-This allows users to quickly investigate how object orientation affects projections.
-
-## Exercise
-
-### Objective
-
-Investigate the effect of sample orientation on generated projections.
-
-### Steps
-
-1. Load a mesh:
-
-   ```python
-   gvxr.loadMeshFile(...)
-   ```
-
-2. Open the interactive viewer.
-3. Rotate the sample using the right mouse button.
-4. Observe how the projected shape changes.
-5. Compare several viewing angles.
-
-### Expected output
-
-You should observe:
-
-- A smooth rotation of the object in the viewer;
-- Changes in the object's orientation relative to the beam;
-- Corresponding changes in the projected silhouette and radiograph.
-
-### Questions
-
-- Which orientations produce the largest projected area?
-- Which features become hidden in certain views?
-- How would object orientation affect a tomography acquisition?
-
-### Challenge (optional)
-
-Try the same experiment with a CAD assembly containing multiple components and identify orientations that produce overlapping structures.
-
-## Reference Implementation
-
-
-```python
-from gvxrPython3 import gvxr # Simulate X-ray images
-
-gvxr.createOpenGLContext()
-
-gvxr.setSourcePosition(-40.0,  0.0, 0.0, "cm")
-gvxr.usePointSource()
-gvxr.setMonoChromaticPerPixelAtSDD(0.08, "MeV", 1000)
-
-gvxr.setDetectorPosition(10.0, 0.0, 0.0, "cm")
-gvxr.setDetectorUpVector(0, 0, -1)
-gvxr.setDetectorNumberOfPixels(640, 320)
-gvxr.setDetectorPixelSize(0.5, 0.5, "mm")
-
-# Set the sample
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-percent_sphere_volume = 0.025
-sphere_radius_in_mm = 2.0
-
-gvxr.makeSpheresInCylinder(
-        "cylinder",
-        150,
-        cylinder_radius_in_mm,
-        cylinder_height_in_mm,
-        "spheres",
-        40,
-        40,
-        sphere_radius_in_mm,
-        percent_sphere_volume,
-        "mm");
-
-# Change the colours
-gvxr.setColour("cylinder", 1, 0, 0, 1)
-gvxr.setColour("spheres", 0, 1, 0, 1)
-
-# Rotate the sample. The spheres are within the cylinder, only rotate the later.
-gvxr.rotateNode("cylinder", 90, 1, 0, 0);
-
-gvxr.applySOD("cylinder", gvxr.getBestSOD("cylinder", "mm"), "mm")
-
-gvxr.setElement("cylinder", "Si");
-gvxr.setElement("spheres", "Fe");
-
-gvxr.addPolygonMeshAsInnerSurface("cylinder");
-gvxr.addPolygonMeshAsInnerSurface("spheres");
-
-gvxr.computeXRayImage();
-gvxr.displayScene()
-
-print("Use the right mouse button to rotate the sample.")
-
-gvxr.renderLoop()
-gvxr.destroy()
-```
-
----
-
-# 4. Interactively Adjusting Imaging Geometry
-<a id="interactively-adjusting-imaging-geometry"></a>
-
-## Overview
-
-The source-to-object distance (SOD) and object-to-detector distance (ODD) can now be adjusted interactively using the keyboard and mouse.
-
-Collision detection prevents invalid configurations.
-
-## Exercise
-
-### Objective
-
-Investigate the effect of geometry changes on magnification.
-
-### Steps
-
-1. Load a sample.
-2. Increase and decrease the SOD using:
-
-   ```text
-   S + ↑
-   S + ↓
-   ```
-
-3. Increase and decrease the ODD using:
-
-   ```text
-   D + ↑
-   D + ↓
-   ```
-
-4. Repeat using the mouse wheel.
-5. Repeat using mouse dragging.
-6. Observe the projection size on the detector.
-
-### Expected output
-
-You should observe:
-
-- An increase in magnification as the source approaches the sample;
-- Changes in projected object size as the detector position changes;
-- Automatic prevention of source or detector collisions with the sample.
-
-### Questions
-
+- Which orientations produce the largest projected area? Which features become hidden in certain views?
+- When is panning preferable to zooming?
 - How does magnification change as the source approaches the sample?
-- How does detector position affect the field of view?
 - When does collision detection prevent further movement?
 
 ### Challenge (optional)
 
-Determine a geometry that maximises magnification without clipping the object from the detector.
+- Try the same experiment with a CAD assembly containing multiple components and identify orientations that produce overlapping structures.
+- Determine a geometry that maximises magnification without clipping the object from the detector.
 
 ## Reference Implementation
 
+The complete script is [02_camera_navigation.py](reference_implementations/02_camera_navigation.py). The key lines are:
 
 ```python
-from gvxrPython3 import gvxr # Simulate X-ray images
-
-gvxr.createOpenGLContext()
-
-gvxr.setSourcePosition(-40.0,  0.0, 0.0, "cm")
-gvxr.usePointSource()
-gvxr.setMonoChromaticPerPixelAtSDD(0.08, "MeV", 1000)
-
-gvxr.setDetectorPosition(10.0, 0.0, 0.0, "cm")
-gvxr.setDetectorUpVector(0, 0, -1)
-gvxr.setDetectorNumberOfPixels(640, 320)
-gvxr.setDetectorPixelSize(0.5, 0.5, "mm")
-
-# Set the sample
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-percent_sphere_volume = 0.025
-sphere_radius_in_mm = 2.0
-
-gvxr.makeSpheresInCylinder(
-        "cylinder",
-        150,
-        cylinder_radius_in_mm,
-        cylinder_height_in_mm,
-        "spheres",
-        40,
-        40,
-        sphere_radius_in_mm,
-        percent_sphere_volume,
-        "mm");
-
-# Change the colours
-gvxr.setColour("cylinder", 1, 0, 0, 1)
-gvxr.setColour("spheres", 0, 1, 0, 1)
-
-# Rotate the sample. The spheres are within the cylinder, only rotate the later.
-gvxr.rotateNode("cylinder", 90, 1, 0, 0);
-
-gvxr.applySOD("cylinder", gvxr.getBestSOD("cylinder", "mm"), "mm")
-
-gvxr.setElement("cylinder", "Si");
-gvxr.setElement("spheres", "Fe");
-
-gvxr.addPolygonMeshAsInnerSurface("cylinder");
-gvxr.addPolygonMeshAsInnerSurface("spheres");
-
-gvxr.computeXRayImage();
 gvxr.displayScene()
+gvxr.renderLoop()  # Right mouse button: rotate; middle mouse button: pan; wheel: zoom; S/D + arrows: source/detector
 
-print("Adjust geometry interactively:")
-print("  S + arrows / mouse = source")
-print("  D + arrows / mouse = detector")
-
-gvxr.renderLoop()
-gvxr.destroy()
+# In a Jupyter notebook, use the widget instead
+from gvxrPython3.notebook import ViewerPanel
+ViewerPanel()
 ```
 
 ---
 
-# 5. Panning the View
-<a id="panning-the-view"></a>
-
-## Overview
-
-The camera can now be translated laterally, making it easier to inspect large scenes and off-centre objects.
-
-## Exercise
-
-### Objective
-
-Use camera panning to explore a scene.
-
-### Steps
-
-1. Load a scene containing several objects.
-2. Zoom in on one object using the mouse wheel.
-3. Pan the camera across the scene using the middle mouse button.
-4. Inspect every object without moving the sample itself.
-
-### Expected output
-
-You should be able to:
-
-- Move the viewpoint horizontally and vertically;
-- Inspect different areas of the scene;
-- Keep the sample position unchanged while exploring the environment.
-
-### Questions
-
-- When is panning preferable to zooming?
-- Does panning help inspect large assemblies?
-- How does panning improve scene navigation?
-
-## Reference Implementation
-
-
-```python
-from gvxrPython3 import gvxr # Simulate X-ray images
-
-gvxr.createOpenGLContext()
-
-gvxr.setSourcePosition(-40.0,  0.0, 0.0, "cm")
-gvxr.usePointSource()
-gvxr.setMonoChromaticPerPixelAtSDD(0.08, "MeV", 1000)
-
-gvxr.setDetectorPosition(10.0, 0.0, 0.0, "cm")
-gvxr.setDetectorUpVector(0, 0, -1)
-gvxr.setDetectorNumberOfPixels(640, 320)
-gvxr.setDetectorPixelSize(0.5, 0.5, "mm")
-
-# Set the sample
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-sphere_radius_in_mm = 2.0
-
-gvxr.makeCylinder(
-        "cylinder",
-        150,
-        cylinder_height_in_mm,
-        cylinder_radius_in_mm,
-        "mm")
-
-gvxr.makeSphere("sphere",
-        50,
-        50,
-        sphere_radius_in_mm,
-        "mm")
-
-# Change the colours
-gvxr.setColour("cylinder", 1, 0, 0, 1)
-gvxr.setColour("sphere", 0, 1, 0, 1)
-
-# translate parts of the sample.
-gvxr.translateNode("cylinder", 0, 20, 0, "mm")
-gvxr.translateNode("sphere", 100, 0, 20, "mm")
-
-gvxr.applySOD("root", gvxr.getBestSOD("root", "mm"), "mm")
-
-gvxr.setElement("cylinder", "Si");
-gvxr.setElement("sphere", "Fe");
-
-gvxr.addPolygonMeshAsInnerSurface("cylinder");
-gvxr.addPolygonMeshAsInnerSurface("sphere");
-
-gvxr.computeXRayImage();
-gvxr.displayScene()
-
-print("Adjust view:")
-print("  Use the mouse wheel to zoom in and out.")
-print("  Use the middle mouse button to pan across the scene.")
-
-gvxr.renderLoop()
-gvxr.destroy()
-```
-
----
-
-# 6. Copying Screenshots to the Clipboard
+# 3. Copying Screenshots to the Clipboard
 <a id="copying-screenshots-to-the-clipboard"></a>
 
 ## Overview
@@ -648,69 +219,17 @@ Create a short slide deck illustrating different acquisition geometries: for eac
 
 ## Reference Implementation
 
+The complete script is [03_clipboard_screenshots.py](reference_implementations/03_clipboard_screenshots.py). The key lines are:
 
 ```python
-from gvxrPython3 import gvxr # Simulate X-ray images
-
-gvxr.createOpenGLContext()
-
-gvxr.setSourcePosition(-40.0,  0.0, 0.0, "cm")
-gvxr.usePointSource()
-gvxr.setMonoChromaticPerPixelAtSDD(0.08, "MeV", 1000)
-
-gvxr.setDetectorPosition(10.0, 0.0, 0.0, "cm")
-gvxr.setDetectorUpVector(0, 0, -1)
-gvxr.setDetectorNumberOfPixels(640, 320)
-gvxr.setDetectorPixelSize(0.5, 0.5, "mm")
-
-# Set the sample
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-percent_sphere_volume = 0.025
-sphere_radius_in_mm = 2.0
-
-gvxr.makeSpheresInCylinder(
-        "cylinder",
-        150,
-        cylinder_radius_in_mm,
-        cylinder_height_in_mm,
-        "spheres",
-        40,
-        40,
-        sphere_radius_in_mm,
-        percent_sphere_volume,
-        "mm");
-
-# Change the colours
-gvxr.setColour("cylinder", 1, 0, 0, 1)
-gvxr.setColour("spheres", 0, 1, 0, 1)
-
-# Rotate the sample. The spheres are within the cylinder, only rotate the later.
-gvxr.rotateNode("cylinder", 90, 1, 0, 0);
-
-gvxr.applySOD("cylinder", gvxr.getBestSOD("cylinder", "mm"), "mm")
-
-gvxr.setElement("cylinder", "Si");
-gvxr.setElement("spheres", "Fe");
-
-gvxr.addPolygonMeshAsInnerSurface("cylinder");
-gvxr.addPolygonMeshAsInnerSurface("spheres");
-
-gvxr.computeXRayImage();
+gvxr.computeXRayImage()
 gvxr.displayScene()
-
-print("Press Ctrl+C to copy a screenshot of the 3D rendering to the clipboard.")
-print("  Paste it (Ctrl+V) into a slideshow for a presentation.")
-print("Press Ctrl+Shift+C to copy the X-ray image to the clipboard.")
-print("  Paste it (Ctrl+V) into a slideshow for a presentation.")
-
-gvxr.renderLoop()
-gvxr.destroy()
+gvxr.renderLoop()  # Ctrl+C: copy the 3D rendering; Ctrl+Shift+C: copy the X-ray image
 ```
 
 ---
 
-# 7. Importing XTekCT Geometries
+# 4. Importing XTekCT Geometries
 <a id="importing-xtekct-geometries"></a>
 
 ## Overview
@@ -750,82 +269,24 @@ Import several XTekCT files from different scanners and compare their geometries
 
 ## Reference Implementation
 
+The complete script is [04_xtekct_import.py](reference_implementations/04_xtekct_import.py). The key lines are:
 
 ```python
-from gvxrPython3 import gvxr # Simulate X-ray images
-
-gvxr.createOpenGLContext()
-
-# Load the XTekCT file
-gvxr.loadXtekct("../data/test.xtekct")
-
-
-
-# Set the sample
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-percent_sphere_volume = 0.025
-sphere_radius_in_mm = 2.0
-
-gvxr.makeSpheresInCylinder(
-        "cylinder",
-        50,
-        cylinder_radius_in_mm,
-        cylinder_height_in_mm,
-        "spheres",
-        20,
-        20,
-        sphere_radius_in_mm,
-        percent_sphere_volume,
-        "mm");
-
-# Change the colours
-gvxr.setColour("cylinder", 1, 0, 0, 1)
-gvxr.setColour("spheres", 0, 1, 0, 1)
-
-gvxr.setElement("cylinder", "Si");
-gvxr.setElement("spheres", "Fe");
-
-gvxr.addPolygonMeshAsInnerSurface("cylinder");
-gvxr.addPolygonMeshAsInnerSurface("spheres");
+gvxr.loadXtekct("../data/test.xtekct")  # Source, detector and spectrum are configured from the file
 
 print("SOD", gvxr.getSOD("root", "mm"), "mm")
-# SrcToObject=152.818
-
 print("SDD", gvxr.getSDD("mm"), "mm")
-# SrcToDetector=1404.023
-
 print("Number of detector pixels:", gvxr.getDetectorNumberOfPixels())
-# DetectorPixelsX=512
-# DetectorPixelsY=512
-
 print("Detector pixel pitch:", gvxr.getDetectorPixelSpacing("mm"))
-# DetectorPixelSizeX=0.8
-# DetectorPixelSizeY=0.8
-
 print("White level:", gvxr.getWhiteLevel())
-# WhiteLevel=60000
-
-# [Xrays]
 print("Tube voltage:", gvxr.getVoltage("kV"), "kV")
-# XraykV=125
-
-# [CTPro]
 print("Filter material:", gvxr.getFiltrationMaterial())
 print("Filter thickness:", gvxr.getFiltrationThickness("mm"))
-# Filter_ThicknessMM=0.500
-# Filter_Material=Tin
-
-gvxr.computeXRayImage();
-gvxr.displayScene()
-
-gvxr.renderLoop()
-gvxr.destroy()
 ```
 
 ---
 
-# 8. Bounding-Box Queries
+# 5. Bounding-Box Queries
 <a id="bounding-box-queries"></a>
 
 ## Overview
@@ -869,115 +330,19 @@ Implement a simple picking tool that reports whether the mouse cursor intersects
 
 ## Reference Implementation
 
+The complete script is [05_bounding_box_queries.py](reference_implementations/05_bounding_box_queries.py). The key lines are:
 
 ```python
-from gvxrPython3 import gvxr # Simulate X-ray images
+bbox = gvxr.getNodeAndChildrenBoundingBox("cylinder", "mm")
+centre = gvxr.getNodeAndChildrenBoundingBoxCenter("cylinder", "mm")
 
-gvxr.destroy()
-gvxr.createOpenGLContext()
-
-gvxr.setSourcePosition(-40.0,  0.0, 0.0, "cm")
-gvxr.usePointSource()
-gvxr.setMonoChromaticPerPixelAtSDD(0.08, "MeV", 1000)
-
-gvxr.setDetectorPosition(10.0, 0.0, 0.0, "cm")
-gvxr.setDetectorUpVector(0, 0, -1)
-gvxr.setDetectorNumberOfPixels(640, 320)
-gvxr.setDetectorPixelSize(0.5, 0.5, "mm")
-
-# Set the sample
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-sphere_radius_in_mm = 2.0
-
-gvxr.makeCylinder(
-        "cylinder",
-        150,
-        cylinder_height_in_mm,
-        cylinder_radius_in_mm,
-        "mm")
-
-gvxr.makeSphere("sphere",
-        50,
-        50,
-        sphere_radius_in_mm,
-        "mm")
-
-# Change the colours
-gvxr.setColour("cylinder", 1, 0, 0, 1)
-gvxr.setColour("sphere", 0, 1, 0, 1)
-
-# translate parts of the sample.
-cylinder_position = [0.0, 20.0, 0.0]
-sphere_position = [80, 0, 20]
-
-gvxr.translateNode("cylinder", *cylinder_position, "mm")
-gvxr.translateNode("sphere", *sphere_position, "mm")
-
-gvxr.setElement("cylinder", "Si");
-gvxr.setElement("sphere", "Fe");
-
-gvxr.addPolygonMeshAsInnerSurface("cylinder");
-gvxr.addPolygonMeshAsInnerSurface("sphere");
-
-
-root_centre = gvxr.getNodeAndChildrenBoundingBoxCenter("root", "mm")
-cylinder_centre = gvxr.getNodeAndChildrenBoundingBoxCenter("cylinder", "mm")
-sphere_centre = gvxr.getNodeAndChildrenBoundingBoxCenter("sphere", "mm")
-
-print("Bounding box centre of whole sample:", root_centre, "mm")
-print("Bounding box centre of cylinder:", cylinder_centre, "mm")
-print("Bounding box centre of sphere:", sphere_centre, "mm")
-print()
-
-root_bbox = gvxr.getNodeAndChildrenBoundingBox("root", "mm")
-cylinder_bbox = gvxr.getNodeAndChildrenBoundingBox("cylinder", "mm")
-sphere_bbox = gvxr.getNodeAndChildrenBoundingBox("sphere", "mm")
-
-print("Bounding box of whole sample:", root_bbox, "mm")
-print("Bounding box of cylinder:", cylinder_bbox, "mm")
-print("Bounding box of sphere:", sphere_bbox, "mm")
-print()
-
-# Origin
-print("Test origin")
-origin_position = [0.0, 0.0, 0.0]
-inside_root = gvxr.isPointInNodeAndChildrenBoundingBox(*origin_position, "mm", "root")
-inside_cylinder = gvxr.isPointInNodeAndChildrenBoundingBox(*origin_position, "mm", "cylinder")
-inside_sphere = gvxr.isPointInNodeAndChildrenBoundingBox(*origin_position, "mm", "sphere")
-print(f"{origin_position} inside bounding box ({root_bbox}): {inside_root}")
-print(f"{origin_position} inside bounding box ({cylinder_bbox}): {inside_cylinder}")
-print(f"{origin_position} inside bounding box ({sphere_bbox}): {inside_sphere}")
-print()
-
-# Cylinder centre
-print("Test cylinder centre")
-inside_root = gvxr.isPointInNodeAndChildrenBoundingBox(*cylinder_position, "mm", "root")
-inside_cylinder = gvxr.isPointInNodeAndChildrenBoundingBox(*cylinder_position, "mm", "cylinder")
-inside_sphere = gvxr.isPointInNodeAndChildrenBoundingBox(*cylinder_position, "mm", "sphere")
-print(f"{cylinder_position} inside bounding box ({root_bbox}): {inside_root}")
-print(f"{cylinder_position} inside bounding box ({cylinder_bbox}): {inside_cylinder}")
-print(f"{cylinder_position} inside bounding box ({sphere_bbox}): {inside_sphere}")
-print()
-
-# Sphere centre
-print("Test sphere centre")
-inside_root = gvxr.isPointInNodeAndChildrenBoundingBox(*sphere_position, "mm", "root")
-inside_cylinder = gvxr.isPointInNodeAndChildrenBoundingBox(*sphere_position, "mm", "cylinder")
-inside_sphere = gvxr.isPointInNodeAndChildrenBoundingBox(*sphere_position, "mm", "sphere")
-print(f"{sphere_position} inside bounding box ({root_bbox}): {inside_root}")
-print(f"{sphere_position} inside bounding box ({cylinder_bbox}): {inside_cylinder}")
-print(f"{sphere_position} inside bounding box ({sphere_bbox}): {inside_sphere}")
-print()
-
-gvxr.renderLoop()
-
-gvxr.destroy()
+# Is the point (x, y, z) in the bounding box of "cylinder" (or of any of its children)?
+inside = gvxr.isPointInNodeAndChildrenBoundingBox(0.0, 20.0, 0.0, "mm", "cylinder")
 ```
 
 ---
 
-# 9. Computing Silhouettes
+# 6. Computing Silhouettes
 <a id="computing-silhouettes"></a>
 
 ## Overview
@@ -1033,64 +398,12 @@ Generate silhouettes from many viewing directions and build a dataset for machin
 
 ## Reference Implementation
 
-
+The complete script is [06a_silhouette.py](reference_implementations/06a_silhouette.py). The key lines are:
 
 ```python
-import os
-import numpy as np
-from tifffile import imwrite
-from gvxrPython3 import gvxr # Simulate X-ray images
-
-output_path = "output_data/2.1.1/Step9-silhouette"
-os.makedirs(output_path, exist_ok=True)
-
-gvxr.createOpenGLContext()
-
-gvxr.setSourcePosition(-40.0,  0.0, 0.0, "cm")
-gvxr.usePointSource()
-gvxr.setMonoChromaticPerPixelAtSDD(0.08, "MeV", 1000)
-
-gvxr.setDetectorPosition(10.0, 0.0, 0.0, "cm")
-gvxr.setDetectorUpVector(0, 0, -1)
-gvxr.setDetectorNumberOfPixels(640, 320)
-gvxr.setDetectorPixelSize(0.5, 0.5, "mm")
-
-# Set the sample
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-
-gvxr.makeCylinder(
-        "sample",
-        150,
-        cylinder_height_in_mm,
-        cylinder_radius_in_mm,
-        "mm")
-
-# Change the colours
-gvxr.setColour("sample", 1, 0, 0, 1)
-
-# translate the sample.
-cylinder_position = [0.0, 20.0, 0.0]
-
-gvxr.translateNode("sample", *cylinder_position, "mm")
-
-gvxr.setElement("sample", "Si");
-
-gvxr.addPolygonMeshAsInnerSurface("sample");
-
-# Compute the silhouette of the cylinder
-cylinder_silhouette = gvxr.computeSilhouette("sample")
-
-# Retrieve the last computed silhouette
-cylinder_silhouette = gvxr.getLastSilhouette()
-
-# Save them into TIFF files
-imwrite(os.path.join(output_path, "cylinder_silhouette1.tif"), np.array(cylinder_silhouette, dtype="uint8"))
-gvxr.saveLastSilhouette(os.path.join(output_path, "cylinder_silhouette2.tif"))
-
-gvxr.renderLoop()
-
-gvxr.destroy()
+gvxr.computeSilhouette("sample")
+silhouette = gvxr.getLastSilhouette()
+gvxr.saveLastSilhouette("silhouette.tif")
 ```
 
 ## Additional Exercise
@@ -1134,131 +447,19 @@ You should observe:
 
 ## Reference Implementation
 
-
-
-```python
-from sys import getsizeof
-import numpy as np
-import matplotlib.pyplot as plt # Plotting
-from gvxrPython3 import gvxr # Simulate X-ray images
-
-gvxr.createOpenGLContext()
-gvxr.hideWindow()
-
-gvxr.setSourcePosition(-40.0,  0.0, 0.0, "cm")
-gvxr.usePointSource()
-gvxr.setMonoChromaticPerPixelAtSDD(0.08, "MeV", 1000)
-
-gvxr.setDetectorPosition(10.0, 0.0, 0.0, "cm")
-gvxr.setDetectorUpVector(0, 0, -1)
-gvxr.setDetectorNumberOfPixels(640, 320)
-gvxr.setDetectorPixelSize(0.5, 0.5, "mm")
-
-# Set the sample
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-sphere_radius_in_mm = 15.0
-
-gvxr.makeCylinder(
-        "cylinder",
-        150,
-        cylinder_height_in_mm,
-        cylinder_radius_in_mm,
-        "mm")
-
-gvxr.makeSphere("sphere",
-        50,
-        50,
-        sphere_radius_in_mm,
-        "mm")
-
-# Change the colours
-gvxr.setColour("cylinder", 1, 0, 0, 1)
-gvxr.setColour("sphere", 0, 1, 0, 1)
-
-# translate parts of the sample.
-cylinder_position = [0.0, 20.0, 0.0]
-sphere_position = [80, 0, 20]
-
-gvxr.translateNode("cylinder", *cylinder_position, "mm")
-gvxr.translateNode("sphere", *sphere_position, "mm")
-
-gvxr.setElement("cylinder", "Si");
-gvxr.setElement("sphere", "Fe");
-
-gvxr.addPolygonMeshAsInnerSurface("cylinder");
-gvxr.addPolygonMeshAsInnerSurface("sphere");
-```
-
+The complete script is [06b_silhouette_vs_lbuffer.py](reference_implementations/06b_silhouette_vs_lbuffer.py). The key lines are:
 
 ```python
-# Compute the silhouette of the cylinder and convert it into a NumPy array
-cylinder_silhouette = np.array(gvxr.computeSilhouette("cylinder"), dtype=np.uint8)
+silhouette = np.array(gvxr.computeSilhouette("cylinder"), dtype=np.uint8)       # Binary (0 or 255)
+l_buffer = np.array(gvxr.computePathLength("cylinder"), dtype=np.single)        # Floating point
 
-# Compute the silhouette of the sphere and convert it into a NumPy array
-sphere_silhouette = np.array(gvxr.computeSilhouette("sphere"), dtype=np.uint8)
-
-# Compute the path length of the X-rays through the cylinder and convert it into a NumPy array
-cylinder_l_buffer = np.array(gvxr.computePathLength("cylinder"), dtype=np.single)
-
-# Compute the path length of the X-rays through the cylinder and convert it into a NumPy array
-sphere_l_buffer = np.array(gvxr.computePathLength("sphere"), dtype=np.single)
-
-print("Size of silhouette:", getsizeof(cylinder_silhouette))
-print("Size of path length:", getsizeof(cylinder_l_buffer))
-
-```
-
-
-```python
-# Visualise the resulting image.
-plt.figure(figsize=(10, 10))
-plt.subplot(221)
-plt.title("Cylinder path length")
-plt.imshow(cylinder_l_buffer, cmap="gray")
-plt.colorbar()
-plt.subplot(222)
-plt.title("Sphere path length")
-plt.imshow(sphere_l_buffer, cmap="gray")
-plt.colorbar()
-
-plt.subplot(223)
-plt.title("Cylinder silhouette")
-plt.imshow(cylinder_silhouette, cmap="gray")
-plt.colorbar()
-
-plt.subplot(224)
-plt.title("Sphere silhouette")
-plt.imshow(sphere_silhouette, cmap="gray")
-plt.colorbar()
-
-plt.show()
-```
-
-
-```python
-# Convert binary images (0 or 255) to boolean masks
-mask1 = cylinder_silhouette == 255
-mask2 = sphere_silhouette == 255
-
-# Combine using bit flags
-combined = mask1.astype(np.uint8) | (mask2.astype(np.uint8) << 1)
-
-# Visualise the resulting image.
-plt.figure()
-plt.imshow(combined)
-plt.colorbar()
-plt.show()
-```
-
-
-```python
-gvxr.destroy()
+print("Size of silhouette:", getsizeof(silhouette))
+print("Size of path length:", getsizeof(l_buffer))
 ```
 
 ---
 
-# 10. Reading Data from Memory
+# 7. Reading Data from Memory
 <a id="reading-data-from-memory"></a>
 
 ## Overview
@@ -1299,139 +500,25 @@ Create a workflow in which a reconstruction is generated and processed entirely 
 
 ## Reference Implementation
 
+The complete script is [07_reading_data_from_memory.py](reference_implementations/07_reading_data_from_memory.py). The key lines are:
 
 ```python
-import os, time
-import numpy as np
-import matplotlib.pyplot as plt
-from gvxrPython3 import gvxr
-from gvxrPython3.cil.gVXRDataReader import gVXRDataReader
+# Projections stay in the main memory (empty path)
+gvxr.computeCTAcquisition("", "", number_of_projections, 0, True, 360, 0,
+                          *gvxr.getNodeAndChildrenBoundingBoxCenter("root", "mm"), "mm",
+                          *gvxr.getDetectorUpVector())
+data = gVXRDataReader().read()  # CIL reads them directly from gVXR
 
-output_path = "output_data/2.1.1/Step10-reading_data_from_memory"
-os.makedirs(output_path, exist_ok=True)
-projection_path = os.path.join(output_path, "projections")
-
-gvxr.createOpenGLContext()
-gvxr.hideWindow()
-
-gvxr.setSourcePosition(-40.0, 0.0, 0.0, "cm")
-gvxr.usePointSource()
-gvxr.setMonoChromaticPerPixelAtSDD(200, "keV", 16000)
-
-gvxr.setDetectorPosition(10.0, 0.0, 0.0, "cm")
-gvxr.setDetectorUpVector(0, 0, -1)
-gvxr.setDetectorNumberOfPixels(512, 256)
-gvxr.setDetectorPixelSize(0.5, 0.5, "mm")
-
-# Create the sample.
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-percent_sphere_volume = 0.025
-sphere_radius_in_mm = 2.0
-
-gvxr.makeSpheresInCylinder(
-        "cylinder",
-        150,
-        cylinder_radius_in_mm,
-        cylinder_height_in_mm,
-        "spheres",
-        20,
-        20,
-        sphere_radius_in_mm,
-        percent_sphere_volume,
-        "mm");
-
-# Set the sample properties
-for label, element, colour in [("cylinder", "Si", [1, 0, 0, 1]), ("spheres", "Fe", [0, 1, 0, 1])]:
-    gvxr.setElement(label, element)
-    gvxr.setColour(label, *colour)
-    gvxr.addPolygonMeshAsInnerSurface(label)
-
-gvxr.rotateNode("cylinder", 90, 1, 0, 0)
-gvxr.applySOD("root", gvxr.getBestSOD("cylinder", "mm", 1.01), "mm")
-
-number_of_projections = 300
-
-def run_ct(path):
-    gvxr.computeCTAcquisition(path,
-                              "",
-                              number_of_projections,
-                              0, True, 360,
-                              0,
-                              *gvxr.getNodeAndChildrenBoundingBoxCenter("root", "mm"), "mm",
-                              *gvxr.getDetectorUpVector())
-
-def memory_workflow():
-    run_ct("")                          # Projections stay in the main memory
-    return gVXRDataReader().read()      # CIL reads them directly from gVXR
-
-def disk_workflow():
-    run_ct(projection_path)             # Projections are written as TIFF files
-    return gVXRDataReader(projection_path).read()  # CIL reads the TIFF files back
-
-def timeit(func, repeats=3):
-    func()                              # Warm-up (shader compilation, caches, etc.)
-    times = []
-    for _ in range(repeats):
-        start = time.perf_counter()
-        data = func()
-        times.append(time.perf_counter() - start)
-    return data, min(times)
-
-data_memory, time_memory = timeit(memory_workflow)
-data_disk, time_disk = timeit(disk_workflow)
-
-gvxr.destroy()
-```
-
-
-```python
-plt.figure(figsize=(10, 4))
-plt.subplot(121); plt.title("Loaded from memory"); plt.imshow(data_memory.as_array()[0], cmap="gray"); plt.colorbar()
-plt.subplot(122); plt.title("Loaded from disk");   plt.imshow(data_disk.as_array()[0], cmap="gray"); plt.colorbar()
-plt.show()
-```
-
-
-```python
-print(f"In memory: {time_memory:.3f} s")
-print(f"From disk: {time_disk:.3f} s")
-print("Same shape:", data_memory.shape == data_disk.shape)
-print("Max absolute difference:", np.abs(data_memory.as_array() - data_disk.as_array()).max())
-```
-
-
-```python
-from cil.processors import TransmissionAbsorptionConverter
-from cil.utilities.display import show2D
-from cil.recon import FDK # For CBCT
-
-data_memory_corr = TransmissionAbsorptionConverter(white_level=data_memory.max())(data_memory)
-data_disk_corr = TransmissionAbsorptionConverter(white_level=data_disk.max())(data_disk)
-```
-
-
-```python
-show2D([data_memory_corr, data_disk_corr], title=["Data from RAM", "Data from Disk"])
-
-```
-
-
-```python
-ig = data_memory_corr.geometry.get_ImageGeometry()
-
-data_memory_FDK_reconstruction = FDK(data_memory_corr, ig).run()
-data_disk_corr_FDK_reconstruction = FDK(data_disk_corr, ig).run()
-```
-
-
-```python
-show2D([data_memory_FDK_reconstruction, data_disk_corr_FDK_reconstruction], title=["Data from RAM", "Data from Disk"])
+# Projections written as TIFF files, then read back
+gvxr.computeCTAcquisition(projection_path, "", number_of_projections, 0, True, 360, 0,
+                          *gvxr.getNodeAndChildrenBoundingBoxCenter("root", "mm"), "mm",
+                          *gvxr.getDetectorUpVector())
+data = gVXRDataReader(projection_path).read()
 ```
 
 ---
 
-# 11. Projection Matrices with Explicit Units
+# 8. Projection Matrices with Explicit Units
 <a id="projection-matrices-with-explicit-units"></a>
 
 ## Overview
@@ -1498,109 +585,25 @@ You should observe:
 - Are the geometries identical?
 - Which workflow is least prone to unit-conversion errors?
 
-### Reference Implementation
+## Reference Implementation
 
-
-```python
-from matplotlib import pyplot as plt
-from gvxrPython3 import gvxr # Simulate X-ray images
-
-gvxr.createOpenGLContext()
-
-gvxr.setSourcePosition(-40.0,  0.0, 0.0, "cm")
-gvxr.usePointSource()
-gvxr.setMonoChromaticPerPixelAtSDD(0.08, "MeV", 1000)
-
-gvxr.setDetectorPosition(10.0, 0.0, 0.0, "cm")
-gvxr.setDetectorUpVector(0, 0, -1)
-gvxr.setDetectorNumberOfPixels(640, 320)
-gvxr.setDetectorPixelSize(0.5, 0.5, "mm")
-
-# Set the sample
-cylinder_radius_in_mm = 20.0
-cylinder_height_in_mm = 20.0
-percent_sphere_volume = 0.025
-sphere_radius_in_mm = 2.0
-
-gvxr.makeSpheresInCylinder(
-        "cylinder",
-        150,
-        cylinder_radius_in_mm,
-        cylinder_height_in_mm,
-        "spheres",
-        40,
-        40,
-        sphere_radius_in_mm,
-        percent_sphere_volume,
-        "mm");
-
-# Change the colours
-gvxr.setColour("cylinder", 1, 0, 0, 1)
-gvxr.setColour("spheres", 0, 1, 0, 1)
-
-# Rotate the sample. The spheres are within the cylinder, only rotate the later.
-gvxr.rotateNode("cylinder", 90, 1, 0, 0);
-
-gvxr.applySOD("cylinder", gvxr.getBestSOD("cylinder", "mm"), "mm")
-
-gvxr.setElement("cylinder", "Si");
-gvxr.setElement("spheres", "Fe");
-
-gvxr.addPolygonMeshAsInnerSurface("cylinder");
-gvxr.addPolygonMeshAsInnerSurface("spheres");
-
-gvxr.computeXRayImage();
-```
-
+The complete script is [08_projection_matrices_units.py](reference_implementations/08_projection_matrices_units.py). The key lines are:
 
 ```python
 gvxr.setWindowSize(512, 256)
-gvxr.displayScene()
-
 aspect_ratio = gvxr.getWindowSize()[0] / gvxr.getWindowSize()[1]
-```
 
+gvxr.perspective(60.0, aspect_ratio, 10.0, 600.0, "mm")  # zNear = 10 mm, zFar = 600 mm
+gvxr.perspective(60.0, aspect_ratio, 1.0, 60.0, "cm")    # zNear = 1 cm, zFar = 60 cm
+gvxr.perspective(60.0, aspect_ratio, 0.01, 0.6, "m")     # zNear = 0.01 m, zFar = 0.6 m
 
-```python
-# zNear = 10 mm
-# zFar = 600 mm
-gvxr.perspective(60.0, aspect_ratio, 10.0, 600.0, "mm")
 gvxr.displayScene()
-screenshot_mm = gvxr.takeScreenshot()
-
-# zNear = 1 cm
-# zFar = 60 cm
-gvxr.perspective(60.0, aspect_ratio, 1.0, 60.0, "cm")
-gvxr.displayScene()
-screenshot_cm = gvxr.takeScreenshot()
-
-# zNear = 0.01 m
-# zFar = 0.6 m
-gvxr.perspective(60.0, aspect_ratio, 0.01, 0.6, "m")
-gvxr.displayScene()
-screenshot_m = gvxr.takeScreenshot()
-
-gvxr.destroy()
-```
-
-
-```python
-plt.figure(figsize=(10, 5))
-plt.subplot(131)
-plt.title("zNear = 10 mm, zFar = 600 mm")
-plt.imshow(screenshot_mm)
-plt.subplot(132)
-plt.title("zNear = 1 cm, zFar = 60 cm")
-plt.imshow(screenshot_cm)
-plt.subplot(133)
-plt.title("zNear = 0.01 cm, zFar = 0.6 m")
-plt.imshow(screenshot_m)
-plt.show()
+screenshot = gvxr.takeScreenshot()  # UINT8 image
 ```
 
 ---
 
-# 12. Visualisation Improvements
+# 9. Visualisation Improvements
 <a id="visualisation-improvements"></a>
 
 ## Overview
@@ -1641,77 +644,18 @@ Prepare a one-page figure showing the same object at several zoom levels and acq
 
 ## Reference Implementation
 
+The complete script is [09_visualisation_improvements.py](reference_implementations/09_visualisation_improvements.py). The key lines are:
 
 ```python
-import numpy as np
-import matplotlib.pyplot as plt
-from gvxrPython3 import gvxr
-
-def explore_object(label, radius_in_mm):
-    """Create a sphere, let the user zoom in and out with the mouse wheel, then take a screenshot."""
-
-    gvxr.createOpenGLContext()
-
-    scaling_factor = radius_in_mm / 10
-    gvxr.setSourcePosition(-40.0 * scaling_factor, 0.0, 0.0, "cm")
-    gvxr.usePointSource()
-    gvxr.setMonoChromaticPerPixelAtSDD(0.08, "MeV", 1000)
-
-    gvxr.setDetectorPosition(10.0 * scaling_factor, 0.0, 0.0, "cm")
-    gvxr.setDetectorUpVector(0, 0, -1)
-    gvxr.setDetectorNumberOfPixels(640, 320)
-    gvxr.setDetectorPixelSize(0.5 * scaling_factor, 0.5 * scaling_factor, "mm")
-
-    # Steps 1 and 3: load an object (small or large)
-    gvxr.makeSphere(label, 50, 50, radius_in_mm, "mm")
-    gvxr.setElement(label, "Fe")
-    gvxr.setColour(label, 1, 0, 0, 1)
-    gvxr.addPolygonMeshAsInnerSurface(label)
-
-    gvxr.displayScene()
-
-    # Steps 2 and 3: zoom in and out with the mouse wheel
-    print(f"Object: {label} (radius = {radius_in_mm} mm)")
-    print("  Scroll the mouse wheel to zoom in and out, as many times as you like.")
-    print("  Close the window to continue.")
-    gvxr.renderLoop()
-
-    # Step 4: capture a screenshot of the view you ended up with
-    gvxr.displayScene()
-    screenshot = np.array(gvxr.takeScreenshot())
-
-    gvxr.destroy()
-    return screenshot
-```
-
-
-```python
-small_screenshot = explore_object("small", 10.0)    # 10 mm radius
-large_screenshot = explore_object("large", 500.0)  # 500 mm radius
-
-print("Screenshot shape:", small_screenshot.shape)
-print("Screenshot data type:", small_screenshot.dtype)
-```
-
-
-```python
-# Step 5: compare the screenshots
-plt.figure(figsize=(10, 5))
-plt.subplot(121)
-plt.title("Small object (r = 10 mm)")
-plt.imshow(small_screenshot)
-plt.axis("off")
-plt.subplot(122)
-plt.title("Large object (r = 500 mm)")
-plt.imshow(large_screenshot)
-plt.axis("off")
-plt.tight_layout()
-plt.show()
+gvxr.makeSphere(label, 50, 50, radius_in_mm, "mm")  # Small (10 mm) or large (500 mm) object
+gvxr.displayScene()
+gvxr.renderLoop()                                   # Zoom in/out with the mouse wheel
+screenshot = np.array(gvxr.takeScreenshot())        # UINT8 image
 ```
 
 ---
 
-# 13. Migration Notes
+# 10. Migration Notes
 <a id="migration-notes"></a>
 
 The following functions have been removed:
@@ -1735,7 +679,7 @@ The new approach is more intuitive, more robust, and better aligned with modern 
 
 ---
 
-# 14. Capstone Exercise
+# 11. Capstone Exercise
 <a id="capstone-exercise"></a>
 
 ## Objective
@@ -1771,149 +715,19 @@ You should obtain:
 
 ## Reference Implementation
 
+The complete script is [11_capstone.py](reference_implementations/11_capstone.py). The key lines are:
 
 ```python
-import numpy as np
-import matplotlib.pyplot as plt
-from gvxrPython3 import gvxr
+gvxr.loadXtekct("../data/test.xtekct")                              # Step 1
+gvxr.loadMeshFile("sample", "../data/Al-part/11-Flanc arr.stl", "mm")  # Step 2
 
-# Steps 1 and 2: import the XTekCT geometry (source, detector, spectrum), then load the CAD model
-gvxr.createOpenGLContext()
-gvxr.loadXtekct("../data/test.xtekct")
-gvxr.clearFiltration()
-gvxr.setVoltage(200, "kV")
+gvxr.renderLoop()                                                    # Steps 3 and 4
 
-gvxr.loadMeshFile("sample", "../data/Al-part/11-Flanc arr.stl", "mm")
-gvxr.setElement("sample", "Al")
-gvxr.setColour("sample", 0.8, 0.8, 0.8, 1)
-gvxr.addPolygonMeshAsInnerSurface("sample")
+gvxr.isPointInNodeAndChildrenBoundingBox(*gvxr.getSourcePosition("mm"), "mm", "root")  # Step 5
 
-# Move the sample in the FOV of the beam
-gvxr.applySOD("sample", gvxr.getBestSOD("sample", "mm"), "mm")
+silhouette = np.array(gvxr.computeSilhouette("sample"), dtype=np.uint8)  # Steps 6 and 7
+screenshot = np.array(gvxr.takeScreenshot())
 
-print("SOD:", gvxr.getSOD("root", "mm"), "mm")
-print("SDD:", gvxr.getSDD("mm"), "mm")
-```
-
-
-```python
-# Steps 3 and 4: explore the scene and adjust SOD/ODD interactively
-gvxr.computeXRayImage()
-gvxr.displayScene()
-
-print("Right mouse button: rotate the sample")
-print("S + arrows / mouse: move the source")
-print("D + arrows / mouse: move the detector")
-print("Close the window to continue.")
-
-gvxr.renderLoop()
-```
-
-
-```python
-# Step 5: validate positions using bounding-box queries
-bbox = gvxr.getNodeAndChildrenBoundingBox("root", "mm")
-print("Sample bounding box:", bbox, "mm")
-
-source_position = gvxr.getSourcePosition("mm")
-detector_position = gvxr.getDetectorPosition("mm")
-
-for name, position in [("Sample centre", gvxr.getNodeAndChildrenBoundingBoxCenter("root", "mm")),
-                       ("Source", source_position),
-                       ("Detector", detector_position)]:
-    inside = gvxr.isPointInNodeAndChildrenBoundingBox(*position, "mm", "root")
-    print(f"{name} {list(position)} inside the sample's bounding box: {inside}")
-
-# The source and detector must be outside of the sample
-assert not gvxr.isPointInNodeAndChildrenBoundingBox(*source_position, "mm", "root")
-assert not gvxr.isPointInNodeAndChildrenBoundingBox(*detector_position, "mm", "root")
-```
-
-
-```python
-# Steps 6 and 7: silhouettes and screenshots from multiple viewpoints
-silhouettes = []
-screenshots = []
-angles = [0, 45, 90, 135]
-
-# rotateNode rotates around the origin of the node's local frame, and this frame may already be
-# rotated (e.g. if the sample was rotated with the mouse in the viewer). To rotate the sample
-# around the centre of its bounding box and about a world axis, the centre and the axis must be
-# expressed in the local frame of the sample.
-centre = np.array(gvxr.getNodeAndChildrenBoundingBoxCentre("sample", "mm"))  # In world coordinates
-world_matrix = np.array(gvxr.getNodeWorldTransformationMatrix("sample")).reshape(-1)  # Column-major
-local_origin = world_matrix[12:15]  # Translation part
-local_rotation = world_matrix.reshape(4, 4).T[:3, :3]  # Rotation part
-
-pivot = local_rotation.T @ (centre - local_origin)
-axis = local_rotation.T @ np.array(gvxr.getDetectorUpVector())  # Vertical axis, same as the CT acquisition
-initial_pose = gvxr.getLocalTransformationMatrix("sample")
-print("Centre of rotation:", centre, "mm")
-
-for angle in angles:
-    # Local transformations are composed in the local frame:
-    # the last call is applied first to the vertices
-    gvxr.translateNode("sample", *pivot, "mm")      # 3. Put the centre back to its place
-    gvxr.rotateNode("sample", angle, *axis)         # 2. Rotate around the origin
-    gvxr.translateNode("sample", *(-pivot), "mm")   # 1. Bring the centre of the sample to the origin
-
-    silhouettes.append(np.array(gvxr.computeSilhouette("sample"), dtype=np.uint8))
-    gvxr.displayScene()
-    screenshots.append(np.array(gvxr.takeScreenshot()))
-
-    gvxr.setLocalTransformationMatrix("sample", initial_pose)  # Always restore the initial pose
-
-plt.figure(figsize=(16, 8))
-for i, angle in enumerate(angles):
-    plt.subplot(2, len(angles), i + 1)
-    plt.title(f"Silhouette at {angle} deg")
-    plt.imshow(silhouettes[i], cmap="gray")
-    plt.axis("off")
-    plt.subplot(2, len(angles), len(angles) + i + 1)
-    plt.title(f"Screenshot at {angle} deg")
-    plt.imshow(screenshots[i])
-    plt.axis("off")
-plt.show()
-
-```
-
-
-```python
-# Step 8: process data directly from memory (no intermediate file written)
-from cil.processors import TransmissionAbsorptionConverter
-from cil.recon import FDK
-from cil.utilities.display import show2D
-from gvxrPython3.cil.gVXRDataReader import gVXRDataReader
-
-gvxr.hideWindow()
-
-number_of_projections = 180
-rotation_centre = gvxr.getNodeAndChildrenBoundingBoxCenter("root", "mm")
-gvxr.computeCTAcquisition("",  # An empty path: the projections stay in the main memory
-                          "",
-                          number_of_projections,
-                          0, True, 360,
-                          0,
-                          *rotation_centre, "mm",
-                          *gvxr.getDetectorUpVector())
-
-# The default rotation centre is [0, 0, 0], in our case we use the centre of the bounding box
+# Step 8: the projections stay in memory
 data = gVXRDataReader(rotation_axis_position=rotation_centre).read()
-data = TransmissionAbsorptionConverter(white_level=data.max())(data)
-
-ig = data.geometry.get_ImageGeometry()
-reconstruction = FDK(data, ig).run()
-
-show2D([data, reconstruction], title=["Projection (in memory)", "FDK reconstruction (in memory)"])
-```
-
-
-```python
-gvxr.destroy()
-
-```
-
-
-```python
-
 ```
