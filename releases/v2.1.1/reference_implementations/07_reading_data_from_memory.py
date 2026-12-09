@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from gvxrPython3 import gvxr
 from gvxrPython3.cil.gVXRDataReader import gVXRDataReader
 
-output_path = "../output_data/Step07-silhouette"
+output_path = "../output_data/Step07-reading_data_from_memory"
 os.makedirs(output_path, exist_ok=True)
 projection_path = os.path.join(output_path, "projections")
 
