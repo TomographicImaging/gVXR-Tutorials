@@ -6,7 +6,7 @@ import numpy as np
 from tifffile import imwrite
 from gvxrPython3 import gvxr # Simulate X-ray images
 
-output_path = "output_data/2.1.1/Step9-silhouette"
+output_path = "../output_data/Step06-silhouette"
 os.makedirs(output_path, exist_ok=True)
 
 gvxr.createOpenGLContext()
