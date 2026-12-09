@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Comparing silhouettes and L-buffer images: reference implementation for the "What's New in gVXR 2.1.1" tutorial (whats-new.md)."""
-
+import os.path
 from sys import getsizeof
 import numpy as np
 import matplotlib.pyplot as plt # Plotting
 from gvxrPython3 import gvxr # Simulate X-ray images
+
+output_path = "../output_data/Step06-silhouette"
+os.makedirs(output_path, exist_ok=True)
 
 gvxr.createOpenGLContext()
 gvxr.hideWindow()
@@ -69,26 +72,34 @@ print("Size of silhouette:", getsizeof(cylinder_silhouette))
 print("Size of path length:", getsizeof(cylinder_l_buffer))
 
 # Visualise the resulting image.
-plt.figure(figsize=(10, 10))
-plt.subplot(221)
-plt.title("Cylinder path length")
-plt.imshow(cylinder_l_buffer, cmap="gray")
-plt.colorbar()
-plt.subplot(222)
-plt.title("Sphere path length")
-plt.imshow(sphere_l_buffer, cmap="gray")
-plt.colorbar()
+fig, axes = plt.subplots(2, 2, figsize=(8, 7), layout="constrained")
+fig.suptitle("Path length vs silhouette", fontweight="bold")
 
-plt.subplot(223)
-plt.title("Cylinder silhouette")
-plt.imshow(cylinder_silhouette, cmap="gray")
-plt.colorbar()
+# --- Top Row: Path Lengths (Shared Scale & Colorbar) ---
+vmin = min(cylinder_l_buffer.min(), sphere_l_buffer.min())
+vmax = max(cylinder_l_buffer.max(), sphere_l_buffer.max())
 
-plt.subplot(224)
-plt.title("Sphere silhouette")
-plt.imshow(sphere_silhouette, cmap="gray")
-plt.colorbar()
+im0 = axes[0, 0].imshow(cylinder_l_buffer, cmap="gray", vmin=vmin, vmax=vmax)
+axes[0, 0].set_title("Cylinder path length")
 
+im1 = axes[0, 1].imshow(sphere_l_buffer, cmap="gray", vmin=vmin, vmax=vmax)
+axes[0, 1].set_title("Sphere path length")
+
+# Attach ONE colorbar across the top row only
+fig.colorbar(im1, ax=axes[0, :], shrink=0.85, pad=0.03, label="Path length")
+
+# --- Bottom Row: Silhouettes (No Colorbar Needed) ---
+axes[1, 0].imshow(cylinder_silhouette, cmap="gray", vmin=0, vmax=255)
+axes[1, 0].set_title("Cylinder silhouette")
+
+axes[1, 1].imshow(sphere_silhouette, cmap="gray", vmin=0, vmax=255)
+axes[1, 1].set_title("Sphere silhouette")
+
+# Clean up axes on all 4 subplots
+for ax in axes.flat:
+    ax.axis("off")
+
+plt.savefig(os.path.join(output_path, "path_lenght-vs-silhouette.png"), dpi=300, bbox_inches="tight")
 plt.show()
 
 # Convert binary images (0 or 255) to boolean masks
@@ -102,6 +113,8 @@ combined = mask1.astype(np.uint8) | (mask2.astype(np.uint8) << 1)
 plt.figure()
 plt.imshow(combined)
 plt.colorbar()
+plt.savefig(os.path.join(output_path, "silhouettes.png"), dpi=300, bbox_inches="tight")
 plt.show()
 
+gvxr.renderLoop()
 gvxr.destroy()
