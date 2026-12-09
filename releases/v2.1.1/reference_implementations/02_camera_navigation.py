@@ -57,6 +57,7 @@ print("  Middle mouse button = pan the view")
 print("  Mouse wheel = zoom in and out")
 print("  S + arrows / mouse = source")
 print("  D + arrows / mouse = detector")
+print("  R = reset the view and geometry")
 
 gvxr.renderLoop()
 
