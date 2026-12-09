@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Projection matrices with explicit units: reference implementation for the "What's New in gVXR 2.1.1" tutorial (whats-new.md)."""
+import os.path
 
 from matplotlib import pyplot as plt
 from gvxrPython3 import gvxr # Simulate X-ray images
+
+output_path = "../output_data/Step08-projection_matrices"
+os.makedirs(output_path, exist_ok=True)
 
 gvxr.createOpenGLContext()
 
@@ -51,7 +55,7 @@ gvxr.addPolygonMeshAsInnerSurface("spheres");
 gvxr.computeXRayImage();
 
 gvxr.setWindowSize(512, 256)
-gvxr.displayScene()
+gvxr.renderLoop()
 
 aspect_ratio = gvxr.getWindowSize()[0] / gvxr.getWindowSize()[1]
 
@@ -85,4 +89,5 @@ plt.imshow(screenshot_cm)
 plt.subplot(133)
 plt.title("zNear = 0.01 m, zFar = 0.6 m")
 plt.imshow(screenshot_m)
+plt.savefig(os.path.join(output_path, "screenshots.png"), bbox_inches="tight")
 plt.show()
