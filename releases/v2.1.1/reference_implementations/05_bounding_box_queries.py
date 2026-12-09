@@ -1,5 +1,48 @@
 #!/usr/bin/env python3
-"""Bounding-box queries: reference implementation for the "What's New in gVXR 2.1.1" tutorial (whats-new.md)."""
+#
+# Copyright (c) 2026-present, Prof Franck P. Vidal (franck.vidal@stfc.ac.uk),
+# UK Research and Innovation, All rights reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+##
+# ********************************************************************************
+#
+#   @file       05_bounding_box_queries.py
+#
+#   @brief      Bounding-box queries.
+#               Reference implementation for the "What's New in gVXR 2.1.1"
+#               tutorial (see whats-new.md).
+#
+#   @version    1.0
+#
+#   @date       09/12/2026
+#
+#   @author     Prof Franck P. Vidal
+#
+#   License
+#   Apache License, Version 2.0.
+#
+#   For details on use and redistribution please refer
+#   to http://www.apache.org/licenses/LICENSE-2.0
+#
+#   Copyright
+#   (c) by Prof Franck P. Vidal (franck.vidal@stfc.ac.uk),
+#   UK Research and Innovation, 2026-present, version 1.0,
+#   Apache License, Version 2.0
+#
+# ********************************************************************************
 
 from gvxrPython3 import gvxr # Simulate X-ray images
 
