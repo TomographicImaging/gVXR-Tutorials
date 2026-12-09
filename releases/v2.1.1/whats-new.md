@@ -64,6 +64,10 @@ You should see:
 - Descriptions of available interactions;
 - A help message whose text colour adapts to the background colour (light text on a dark background, dark text on a bright one).
 
+| Dark background | Bright background |
+|:---:|:---:|
+| ![Help message on a dark background](img/01_built_in_help-01.png) | ![Help message on a bright background](img/01_built_in_help-02.png) |
+
 ### Questions
 
 - Which controls are most useful for your workflow?
@@ -93,6 +97,7 @@ gVXR now provides a dedicated camera system, similar to modern CAD and scientifi
 - Panning the view laterally with the middle mouse button;
 - Zooming in and out with the mouse wheel;
 - Interactively adjusting the source-to-object distance (SOD) and object-to-detector distance (ODD) using the keyboard and mouse. Collision detection prevents invalid configurations;
+- Resetting the view and the geometry to their initial state with a single key press (`R`);
 - Direct manipulation of camera parameters.
 
 | Action | Control |
@@ -102,6 +107,7 @@ gVXR now provides a dedicated camera system, similar to modern CAD and scientifi
 | Zoom | Mouse wheel |
 | Move the source (SOD) | `S` + `↑` / `↓`, mouse wheel or mouse drag |
 | Move the detector (ODD) | `D` + `↑` / `↓`, mouse wheel or mouse drag |
+| Reset the view and geometry | `R` |
 
 ## Exercise
 
@@ -130,6 +136,7 @@ Become familiar with scene navigation, and investigate the effect of sample orie
 4. **Zoom** in on a small feature using the mouse wheel.
 5. **Pan** the camera across the scene using the middle mouse button. Inspect every object without moving the sample itself.
 6. **Adjust the geometry**. Increase and decrease the SOD using `S + ↑` and `S + ↓`, and the ODD using `D + ↑` and `D + ↓`. Repeat using the mouse wheel, then mouse dragging. Observe the projection size on the detector.
+7. **Reset** the view and the geometry by pressing `R`. This is a quick way to recover if you get lost after rotating, panning, zooming or moving the source and detector.
 
 ### Expected output
 
@@ -139,7 +146,22 @@ You should be able to:
 - Zoom smoothly towards and away from the sample;
 - Pan the view horizontally and vertically without moving the sample;
 - Observe an increase in magnification as the source approaches the sample, and changes in projected object size as the detector position changes;
-- See source or detector collisions with the sample automatically prevented.
+- See source or detector collisions with the sample automatically prevented;
+- Return to the initial view and geometry at any time by pressing `R`.
+
+The screenshots below show an example of the sequence of operations, each starting from the previous state:
+
+| Initial view | After rotating the sample (right mouse button) |
+|:---:|:---:|
+| ![Initial view](img/02_camera_navigation-01.png) | ![The sample has been rotated; the projection changes accordingly](img/02_camera_navigation-02.png) |
+
+| After panning the view (middle mouse button) | After moving the source closer to the sample (`S` + `↓`) |
+|:---:|:---:|
+| ![The whole scene has been translated in the window](img/02_camera_navigation-03.png) | ![The source is closer to the sample](img/02_camera_navigation-04.png) |
+
+| After moving the detector away from the sample (`D` + `↑`) |
+|:---:|
+| ![The detector is further from the sample; the projection is more magnified](img/02_camera_navigation-05.png) |
 
 ### Questions
 
@@ -149,6 +171,7 @@ You should be able to:
 - When is panning preferable to zooming?
 - How does magnification change as the source approaches the sample?
 - When does collision detection prevent further movement?
+- What exactly is restored when you press `R`: only the camera, or also the positions of the source and detector?
 
 ### Challenge (optional)
 
@@ -161,7 +184,7 @@ The complete script is [02_camera_navigation.py](reference_implementations/02_ca
 
 ```python
 gvxr.displayScene()
-gvxr.renderLoop()  # Right mouse button: rotate; middle mouse button: pan; wheel: zoom; S/D + arrows: source/detector
+gvxr.renderLoop()  # Right mouse button: rotate; middle mouse button: pan; wheel: zoom; S/D + arrows: source/detector; R: reset the view and geometry
 
 # In a Jupyter notebook, use the widget instead
 from gvxrPython3.notebook import ViewerPanel
@@ -206,6 +229,10 @@ You should obtain:
 - Two images pasted side by side: the 3D view of the scene and the corresponding X-ray projection;
 - The 3D screenshot shows the scene as displayed in the viewer (including the camera view you chose);
 - The X-ray image is a faithful reproduction of the projection computed by gVXR.
+
+| 3D rendering (`Ctrl+C`) | X-ray image (`Ctrl+Shift+C`) |
+|:---:|:---:|
+| ![Screenshot of the 3D rendering](img/03_clipboard_screenshots-01.png) | ![The simulated X-ray image](img/03_clipboard_screenshots-02.png) |
 
 ### Questions
 
@@ -256,6 +283,15 @@ You should obtain:
 - A fully configured acquisition geometry;
 - Correct source and detector positions;
 - Matching geometry between the imported and manually configured setups.
+
+All the geometry parameters and the tube settings come from the loaded XTekCT file; none of them is set manually in the script:
+
+- **Geometry:** source-to-object distance (SOD), source-to-detector distance (SDD), number of detector pixels, detector pixel pitch and white level;
+- **Tube settings:** tube voltage (kV) and filtration (material and thickness).
+
+The only thing left to worry about is setting up the sample (its geometry and material). Its position along the beam also comes from the XTekCT file, through the SOD and SDD.
+
+![The scene configured from the XTekCT file: source, beam and detector](img/04_xtekct_import-01.png)
 
 ### Questions
 
@@ -439,6 +475,18 @@ You should observe:
 - Smaller memory usage for the silhouette;
 - Easier segmentation of the silhouette image.
 
+The scene contains a cylinder (red) and a sphere (green) that partly overlap in the projection:
+
+![The 3D scene with the cylinder and the sphere](img/06b_silhouette_vs_lbuffer-01.png)
+
+The path length (L-buffer) images contain physical information (the distance travelled by the X-rays through each object), whereas the silhouettes are binary:
+
+![Path length vs silhouette for the cylinder and the sphere](img/06b_silhouette_vs_lbuffer-02.png)
+
+Because silhouettes are binary, they can be combined using bit masking. Each object is assigned its own bit (the cylinder is 1, the sphere is 2), so the value of a pixel tells which objects it belongs to: 0 is the background, 1 the cylinder only, 2 the sphere only and 3 the overlap of both:
+
+![Combined silhouettes using bit masking: the overlap has the value 3](img/06b_silhouette_vs_lbuffer-03.png)
+
 ### Questions
 
 - Which representation is more compact?
@@ -487,6 +535,15 @@ You should obtain:
 - Successful loading from memory;
 - Successful loading from disk;
 - Timing measurements for both approaches.
+
+Loading from memory is several times faster than going through the disk (the exact timings depend on your machine), and both workflows give exactly the same data:
+
+![Timing of the in-memory and disk-based workflows](img/07_reading_data_from_memory-01.png)
+
+```text
+Same shape: True
+Max absolute difference: 0.0
+```
 
 ### Questions
 
@@ -580,6 +637,10 @@ You should observe:
 - Matching field of view;
 - Consistent projection behaviour regardless of chosen unit.
 
+The same lengths expressed in millimetres, centimetres and metres give identical renderings:
+
+![The same scene rendered with zNear/zFar in mm, cm and m](img/08_projection_matrices_units-01.png)
+
 ### Questions
 
 - Are the geometries identical?
@@ -631,6 +692,10 @@ You should observe:
 - Smooth and predictable zoom behaviour;
 - Consistent navigation across different scene scales;
 - Screenshots suitable for reports, documentation, and presentations.
+
+A small object (radius 1 cm, SOD 40 cm) and a much larger one (radius 50 cm, SOD 2000 cm) are navigated and framed in the same way, and the screenshots are comparable:
+
+![Screenshots of a small and a large object](img/09_visualisation_improvements-01.png)
 
 ### Questions
 
