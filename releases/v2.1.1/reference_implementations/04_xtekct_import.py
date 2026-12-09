@@ -6,7 +6,7 @@ from gvxrPython3 import gvxr # Simulate X-ray images
 gvxr.createOpenGLContext()
 
 # Load the XTekCT file
-gvxr.loadXtekct("../data/test.xtekct")
+gvxr.loadXtekct("../../../data/test.xtekct")
 
 
 
