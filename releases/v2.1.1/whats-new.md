@@ -6,14 +6,17 @@ This tutorial introduces the major new features added in **gVXR 2.1.1**. It is i
 
 By the end of this tutorial, you will be able to:
 
-1. Navigate and inspect a scene using the new camera system.
-2. Interactively adjust acquisition geometry using the mouse and keyboard.
-3. Load scanner parameters directly from an XTekCT configuration file.
-4. Check whether points lie within an object's bounding box.
-5. Compute and export object silhouettes.
-6. Use `gVXRDataReader` with both file-based and in-memory data.
-7. Understand recent API changes and deprecated functionality.
-8. Take advantage of improved visualisation and interaction features.
+1. Use the built-in help screen to discover the keyboard and mouse controls of the interactive viewer.
+2. Navigate and inspect a scene using the new camera system.
+3. Interactively adjust acquisition geometry using the mouse and keyboard.
+4. Copy a screenshot of the 3D rendering and the X-ray image to the clipboard.
+5. Load scanner parameters directly from an XTekCT configuration file.
+6. Check whether points lie within an object's bounding box.
+7. Compute and export object silhouettes.
+8. Use `gVXRDataReader` with both file-based and in-memory data.
+9. Specify explicit length units in the projection matrix functions (`orthographic` and `perspective`).
+10. Understand recent API changes and deprecated functionality.
+11. Take advantage of improved visualisation and interaction features.
 
 ---
 
@@ -33,8 +36,8 @@ By the end of this tutorial, you will be able to:
 
 ---
 
-<a id="built-in-help"></a>
 # 1. Built-in Help
+<a id="built-in-help"></a>
 
 ## Overview
 
@@ -450,16 +453,22 @@ Compare silhouettes and L-buffer images.
 
 ### Steps
 
-1. Compute an L-buffer:
+1. Compute an L-buffer using either:
 
    ```python
-   gvxr.computeLBuffer()
+   gvxr.computeLBuffer("sample")
+   ```
+   
+   or
+
+   ```python
+   gvxr.computePathLength("sample")
    ```
 
 2. Compute a silhouette:
 
    ```python
-   gvxr.computeSilhouette()
+   gvxr.computeSilhouette("sample")
    ```
 
 3. Compare memory usage.
@@ -731,6 +740,16 @@ std::vector<double> getSceneRotationMatrix();
 
 void setZoom(float aZoomValue);
 float getZoom();
+```
+
+The corresponding Python wrappers have been removed too:
+
+```python
+gvxr.setSceneRotationMatrix(rotation_matrix)
+rotation_matrix = gvxr.getSceneRotationMatrix()
+
+gvxr.setZoom(zoom_value)
+zoom_value = gvxr.getZoom()
 ```
 
 ## Recommended Replacement
