@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from gvxrPython3 import gvxr
 from gvxrPython3.cil.gVXRDataReader import gVXRDataReader
 
-output_path = "output_data/2.1.1/Step10-reading_data_from_memory"
+output_path = "../output_data/Step07-silhouette"
 os.makedirs(output_path, exist_ok=True)
 projection_path = os.path.join(output_path, "projections")
 
@@ -92,6 +92,17 @@ print(f"In memory: {time_memory:.3f} s")
 print(f"From disk: {time_disk:.3f} s")
 print("Same shape:", data_memory.shape == data_disk.shape)
 print("Max absolute difference:", np.abs(data_memory.as_array() - data_disk.as_array()).max())
+
+# Timing chart: memory vs disk
+fig, ax = plt.subplots(figsize=(5, 4))
+bars = ax.bar(["In memory", "From disk"], [time_memory, time_disk], color=["tab:green", "tab:red"])
+ax.bar_label(bars, labels=[f"{time_memory:.3f} s", f"{time_disk:.3f} s"], padding=3)
+ax.set_ylabel("Time (s)")
+ax.set_title(f"Memory is {time_disk / time_memory:.1f}x faster than disk")
+ax.set_ylim(0, 1.15 * max(time_memory, time_disk))
+plt.tight_layout()
+plt.savefig(os.path.join(output_path, "timing_memory_vs_disk.png"), dpi=200)
+plt.show()
 
 from cil.processors import TransmissionAbsorptionConverter
 from cil.utilities.display import show2D
