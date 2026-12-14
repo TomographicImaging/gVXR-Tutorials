@@ -3,41 +3,46 @@ channels:
     - conda-forge
     - https://software.repos.intel.com/python/conda
     - ccpi
-#    - pytorch
-    - nvidia
 dependencies:
     - python=3.11
+    - pip
+
+    # Common scientific packages
+    - numpy
+    - scipy
+    - pandas
+    - pillow
+    - matplotlib
+    - scikit-image
+    - tifffile
+    - simpleitk
+
+    # Jupyter related
     - ipyevents
     - ipympl
     - ipywidgets
     - jupyterlab
-    - anywidget
-    - matplotlib
+    - anywidget  # Used by gvxr.notebook (ViewerPanel)
     - mpl-interactions
-    - numpy
-    - pandas
-    - SimpleITK
+    - k3d  # Alternative visualisation of scenes
+
+    # Tomography tools
     - cil
     - ccpi-regulariser
     - astra-toolbox=*=cuda*
-    - tigre
-    - progressbar
-    - k3d
-    - tifffile
-    - setuptools==80.9.0
-#    - python-dotenv
-#    - pytorch-cuda
-#    - torchvision
-#    - keras
-#    - protobuf
-#    - tensorflow-gpu
-#    - fsspec
-#    - opencv
-    - pip
+    # - tigre  # Is not imported in any notebook currently but keeping for future.
+    - cuda-version=12  # Keep astra and tensorflow (uses 12) on same CUDA major version
+
+    # Misc
+    - setuptools==80.9.0  # Required for viewscad
+    - tqdm
+    - progressbar2
+
     - pip:
+        - gvxr>=2.1.1
         - opengate
         - viewscad
+        - tensorflow[and-cuda]  # Tensorflow recommends not installing via conda
         - spekpy
-        - gvxr>=2.1.1
-        - #git+git://git.code.sf.net/p/gvirtualxray/gitroot
-        - #segmentation-models
+        - segmentation-models
+        # - git+git://git.code.sf.net/p/gvirtualxray/gitroot
